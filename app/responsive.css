@@ -21,7 +21,17 @@ html {
 }
 
 .content :not(pre) > code {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* In tables, never break inside a word, so names and types stay readable. */
+.content .params code {
+  overflow-wrap: normal;
+}
+
+.params code.short,
+.params .req {
+  white-space: nowrap;
 }
 
 .content pre {
@@ -200,5 +210,11 @@ html {
 
   .params td[data-label='Name']::before {
     display: none;
+  }
+
+  /* One column here, so long values may wrap instead of running off the screen. */
+  .content .params code {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
