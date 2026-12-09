@@ -5,6 +5,7 @@ import './toc-search.css'
 import './responsive.css'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { MarkdownLink } from '../components/MarkdownLink'
 import { PageToc } from '../components/PageToc'
 import { SearchDialog } from '../components/SearchDialog'
 import { Sidebar } from '../components/Sidebar'
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main className="content">
             <PageToc variant="inline" />
             {children}
+            <MarkdownLink />
           </main>
           <PageToc variant="aside" />
         </div>

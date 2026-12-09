@@ -14,7 +14,7 @@ Documentation treated as code, with an AI agent in the loop and checks that do n
 2. **An agent runs the `docs` skill** from [`docs-toolkit/`](docs-toolkit/). It reads the project profile, writes the page, and verifies claims against `openapi/arena.json`.
 3. **A pull request opens** with a decision block: sources, what was verified, what is unverified, and a confidence score. See [#5](https://github.com/sabuj000/arena-docs/pull/5).
 4. **A quality gate runs on every PR.** A person reviews and merges. The agent never merges its own work.
-5. **The site redeploys** from `main` on Vercel, and `/llms.txt` updates from the same nav file.
+5. **The site redeploys** from `main` on Vercel, and `/llms.txt` and the Markdown copy of each page (`<page>.md`) update with it.
 
 ### The quality gate
 
@@ -35,6 +35,7 @@ The seeded test catches 15 of 15 planted mistakes. I wrote those mistakes, so th
 - Pages are MDX files at `app/docs/**/page.mdx`.
 - Reusable components in `components/`: `Callout`, `Card`, `CardGroup`, `CodeGroup`, `Endpoint`, `ParamTable`, `Hero`.
 - The sidebar and `/llms.txt` are generated from `lib/nav.ts`.
+- Every page has a Markdown copy at its address plus `.md`, built by `lib/markdown.ts`, and the spec is published at `/openapi.json`.
 - `openapi/arena.json` is the source of truth for API behavior. It also holds one `x-example` per operation. The `<Snippets operation="POST /players" />` component builds the cURL, TypeScript, Python and PHP examples from it at build time, so the examples cannot drift from the spec.
 - `docs-toolkit/` holds the agent skills, templates and the Arena project profile. `CLAUDE.md` tells an agent how to raise a docs PR.
 

@@ -4,6 +4,13 @@ import createMDX from '@next/mdx'
 const nextConfig = {
   // Treat .md and .mdx files in /app as pages
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  // Every page also has a Markdown copy at its address plus .md, served by app/md.
+  async rewrites() {
+    return [
+      { source: '/index.md', destination: '/md' },
+      { source: '/docs/:path*.md', destination: '/md/docs/:path*' },
+    ]
+  },
 }
 
 const withMDX = createMDX({})
