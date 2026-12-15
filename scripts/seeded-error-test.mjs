@@ -24,6 +24,9 @@ const mutations = [
   { id: 'snippet-unknown-operation', file: 'api/matches', find: '<Snippets operation="POST /matches/{match_id}/cancel" />', to: '<Snippets operation="POST /matches/{match_id}/abort" />', expect: /Snippets operation="POST \/matches\/\{match_id\}\/abort"> is not in the spec/ },
   { id: 'missing-snippet', file: 'api/players', find: '<Snippets operation="DELETE /players/{player_id}" />', to: '', expect: /DELETE \/v1\/players\/\{player_id\} has no <Snippets> example/ },
   { id: 'wrong-state-list', file: 'api/purchases', find: "    { name: 'failed', type: 'state', desc: 'Payment did not go through. Nothing was granted.' },\n", to: '', expect: /Purchase states" lists/ },
+  { id: 'wrong-validation-status', file: 'api/conventions', find: "{ name: 'invalid_parameter', type: '422'", to: "{ name: 'invalid_parameter', type: '400'", expect: /validation error "invalid_parameter" is documented as 400 but the spec says 422/ },
+  { id: 'undocumented-validation-error', file: 'api/conventions', find: "    { name: 'missing_parameter', type: '400', desc: 'A required parameter is missing.' },\n", to: '', expect: /validation error "missing_parameter" is in the spec but not documented/ },
+  { id: 'phantom-code-in-prose', file: 'api/inventory', find: 'a `quantity` outside 1 to 1000 returns `422` with the code `invalid_parameter`', to: 'a `quantity` outside 1 to 1000 returns `422` with the code `quantity_too_large`', expect: /error "quantity_too_large" which is not in the spec/ },
 ]
 
 const root = process.cwd()

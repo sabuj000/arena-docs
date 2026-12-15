@@ -71,6 +71,8 @@ Returns `201` and the purchase. Sends `purchase.completed` when it succeeds.
   ]}
 />
 
+A `quantity` outside 1 to 100 returns `422` with the code `invalid_parameter`, and no purchase is created. See [Validation errors](/docs/api/conventions#validation-errors).
+
 ## Retrieve a purchase
 
 <Endpoint method="GET" path="/v1/purchases/{purchase_id}" />

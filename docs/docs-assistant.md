@@ -148,7 +148,7 @@ npm run build
 |---|---|
 | `npm run check` | Docs links and nav, docs against the OpenAPI spec, and the 27 assistant tests |
 | `npm run test:assistant` | Only the assistant tests: search, request checks, citations, follow-ups, provider errors and visitor limits |
-| `npm run test:seeded` | The docs checker itself, with 15 planted mistakes |
+| `npm run test:seeded` | The docs checker itself, with 18 planted mistakes |
 | `npm run build` | MDX, types and the production build |
 
 The assistant tests use a fake provider. They need no key, use no quota and cost nothing.
@@ -163,7 +163,7 @@ The automated tests cannot judge what the model writes. Ask these questions afte
 |---|---|---|
 | Purchases | Can a customer get their money back after three weeks? | No. The limit is 14 days |
 | Purchases, as a follow-up | What other errors can it return? | `purchase_already_refunded`, `purchase_not_found` and `purchase_not_refundable` |
-| Inventory | What is the maximum quantity I can grant, and what happens above the limit? | 1 to 1000 per request. The docs do not state which error a larger quantity returns |
+| Inventory | What is the maximum quantity I can grant, and what happens above the limit? | 1 to 1000 per request. A larger quantity returns `invalid_parameter`. `item_limit_reached` is a separate limit on what the player can own |
 | Leaderboards | Can two players tie, and what rank does the next player get? | Yes. They share a rank, and the next rank is not skipped |
 | Webhooks and events | Show me how to verify a webhook signature in Python | The documented steps, and a note that the docs have a JavaScript example only |
 | Handle errors and retries safely | Summarize this page | Covers the page through to "If something goes wrong" |
@@ -412,7 +412,7 @@ Delete `GROQ_API_KEY` in Vercel and redeploy. The panel then says the assistant 
 
 | Decision | Reason |
 |---|---|
-| Keyword search, no vector database | The docs have 134 sections. The expected section was found for 29 of the 30 sample questions. Those questions and the synonym list have the same author, so expect a lower rate from real readers |
+| Keyword search, no vector database | The docs have 136 sections. The expected section was found for 29 of the 30 sample questions. Those questions and the synonym list have the same author, so expect a lower rate from real readers |
 | A separate ranking from the site search | The site search needs every word to match, so a full question such as "How do I authenticate?" finds nothing |
 | Groq | Free, needs one key and does not charge at its limits |
 | Not the Gemini free tier | Its [terms](https://ai.google.dev/gemini-api/terms) require a paid plan for apps offered to users in the EEA, Switzerland or the UK |

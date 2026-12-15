@@ -54,6 +54,21 @@ The API uses standard HTTP status codes. Error responses share one shape.
   ]}
 />
 
+### Validation errors
+
+Any endpoint can return these errors when it rejects the request itself. They are not repeated in the error table of each endpoint. When one field caused the error, `param` names it.
+
+<ParamTable
+  rows={[
+    { name: 'invalid_json', type: '400', desc: 'The request body is not valid JSON.' },
+    { name: 'missing_parameter', type: '400', desc: 'A required parameter is missing.' },
+    { name: 'invalid_parameter', type: '422', desc: 'A parameter has the wrong type, is outside its limits or is not an allowed value. For example, a quantity above the maximum.' },
+    { name: 'invalid_cursor', type: '422', desc: 'The pagination cursor is not valid or has expired.' },
+  ]}
+/>
+
+Some fields have their own code for an invalid value, such as `invalid_display_name` and `invalid_score`. The error table of the endpoint lists them.
+
 ## Pagination
 
 List endpoints return a page of objects and use cursors.
