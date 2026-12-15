@@ -1,0 +1,383 @@
+/* The docs assistant: entry points and panel. Loaded before responsive.css. */
+
+/* ---- Entry points ---- */
+
+.ask-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ask-button:hover {
+  border-color: var(--accent);
+}
+
+.ask-page {
+  margin: 0 0 16px;
+}
+
+.ask-selection {
+  position: absolute;
+  z-index: 15;
+  width: 170px;
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.ask-section {
+  display: none;
+}
+
+/* Touch screens get an Ask button on every section, so nobody has to select text precisely. */
+@media (any-pointer: coarse) {
+  .ask-button {
+    min-height: 44px;
+  }
+
+  .section-heading {
+    position: relative;
+  }
+
+  .section-heading h2,
+  .section-heading h3 {
+    padding-right: 72px;
+  }
+
+  .ask-section {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+
+/* ---- Panel ---- */
+
+.ask-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  width: min(420px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  overscroll-behavior: contain;
+}
+
+.ask-panel:focus-visible {
+  outline: none;
+}
+
+.ask-panel::backdrop {
+  background: rgba(10, 12, 18, 0.55);
+}
+
+html.ask-over {
+  overflow: hidden;
+}
+
+.ask-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ask-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ask-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  outline: none;
+}
+
+.ask-quiet {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ask-quiet:hover {
+  border-color: var(--accent);
+}
+
+.ask-context {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--code-bg);
+  font-size: 0.88rem;
+}
+
+.ask-context p {
+  margin: 0;
+}
+
+.ask-context-label {
+  color: var(--muted);
+}
+
+.ask-context blockquote {
+  max-height: 4.8em;
+  margin: 8px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.ask-link {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ask-log {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ask-log:focus-visible {
+  outline-offset: -2px;
+}
+
+.ask-empty p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.ask-empty strong {
+  color: var(--fg);
+}
+
+.ask-empty ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-turn + .ask-turn {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.ask-question {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--note-bg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ask-about {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.ask-status {
+  color: var(--muted);
+}
+
+.ask-answer {
+  margin: 12px 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.ask-answer p,
+.ask-answer ul,
+.ask-answer pre {
+  margin: 0 0 10px;
+}
+
+.ask-answer ul {
+  padding-left: 20px;
+}
+
+.ask-answer code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.ask-answer pre {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.ask-answer pre code {
+  padding: 0;
+  background: none;
+}
+
+.ask-cite {
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.ask-sources {
+  font-size: 0.88rem;
+}
+
+.ask-sources p {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+
+.ask-sources ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.ask-sources li {
+  padding: 2px 0;
+}
+
+.ask-failure {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid #d98a00;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  font-size: 0.92rem;
+}
+
+.ask-failure p {
+  margin: 0 0 8px;
+}
+
+.ask-failure .ask-sources {
+  margin-top: 10px;
+}
+
+.ask-form {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+
+.ask-form label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ask-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* 16px stops iPhones from zooming in on the field. */
+.ask-field textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+
+.ask-send {
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ask-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ask-form #ask-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+@media (any-pointer: coarse) {
+  .ask-quiet {
+    min-height: 44px;
+  }
+
+  .ask-sources li,
+  .ask-link {
+    padding: 8px 0;
+  }
+}
+
+/* Wide screens: the page makes room, so the reader can see both. */
+@media (min-width: 1200px) {
+  html.ask-beside .shell {
+    grid-template-columns: 260px minmax(0, 1fr);
+    padding-right: 420px;
+  }
+
+  html.ask-beside .toc {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ask-panel {
+    width: 100%;
+    border-left: none;
+  }
+}
