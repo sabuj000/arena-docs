@@ -89,6 +89,13 @@ Adds items to a player with no payment. Send an `Idempotency-Key` header. Sends 
   ]}
 />
 
+Two limits apply to a grant:
+
+- **Per request:** a `quantity` outside 1 to 1000 returns `422` with the code `invalid_parameter`. To grant more, send several requests.
+- **Per player:** a grant that would take the player over the maximum they can own of that item returns `422` with the code `item_limit_reached`.
+
+Nothing is granted in either case. See [Validation errors](/docs/api/conventions#validation-errors).
+
 ## Consume an item
 
 <Endpoint method="POST" path="/v1/players/{player_id}/inventory/consume" />

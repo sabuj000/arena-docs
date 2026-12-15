@@ -10,6 +10,7 @@
 //   - JSON examples and "object" tables use only fields the schema defines
 //   - state tables list exactly the spec enum values
 //   - the webhook event table matches the spec event list
+//   - the validation error table matches the shared errors in the spec, which any endpoint can return
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -63,6 +64,8 @@ export function checkSpec({ root = process.cwd(), docsDir = 'app/docs', specPath
   for (const [p, methods] of Object.entries(spec.paths))
     for (const [m, o] of Object.entries(methods)) specOps.set(`${m.toUpperCase()} /v1${p}`, o)
   const documented = new Set()
+  const validationErrors = new Map((spec['x-validation-errors'] ?? []).map((e) => [e.code, String(e.status)]))
+  let validationTable = false
   // Only resources have an `object` field. Plain shapes (a leaderboard entry) are not matched by examples.
   const schemaByObject = Object.fromEntries(
     Object.values(spec.components.schemas)
@@ -145,12 +148,26 @@ export function checkSpec({ root = process.cwd(), docsDir = 'app/docs', specPath
         const proseCodes = [...section.matchAll(/(?:the code|returns) `([a-z]+(?:_[a-z]+)+)`/g)].map((x) => x[1])
         const docCodes = new Set([...errRows.map((r) => r.name), ...proseCodes])
         const specCodes = new Map(op['x-error-codes'].map((c) => [c.code, c.status]))
-        for (const c of docCodes) if (!specCodes.has(c)) errors.push(`${rel}: ${key} documents error "${c}" which is not in the spec`)
+        for (const c of docCodes) if (!specCodes.has(c) && !validationErrors.has(c)) errors.push(`${rel}: ${key} documents error "${c}" which is not in the spec`)
         for (const c of specCodes.keys()) if (!docCodes.has(c)) errors.push(`${rel}: ${key} does not document error "${c}" from the spec`)
         for (const r of errRows)
           if (specCodes.has(r.name) && String(specCodes.get(r.name)) !== r.type)
             errors.push(`${rel}: ${key} error "${r.name}" is documented as ${r.type} but the spec says ${specCodes.get(r.name)}`)
       }
+    }
+
+    // --- Validation errors: one shared table, which must match the spec ---
+    const shared = src.match(/\n### Validation errors\n([\s\S]*?)(?=\n#{2,3} |$)/)
+    if (shared) {
+      validationTable = true
+      const rows = new Map((parseTables(shared[1])[0] ?? []).map((r) => [r.name, r.type]))
+      for (const [code, status] of validationErrors) {
+        if (!rows.has(code)) errors.push(`${rel}: validation error "${code}" is in the spec but not documented`)
+        else if (rows.get(code) !== status)
+          errors.push(`${rel}: validation error "${code}" is documented as ${rows.get(code)} but the spec says ${status}`)
+      }
+      for (const code of rows.keys())
+        if (!validationErrors.has(code)) errors.push(`${rel}: validation error "${code}" is documented but not in the spec`)
     }
 
     // --- Sections keyed by heading: object tables, state tables, event table ---
@@ -198,6 +215,7 @@ export function checkSpec({ root = process.cwd(), docsDir = 'app/docs', specPath
     }
   }
 
+  if (validationErrors.size && !validationTable) errors.push(`${docsDir}: no page has a "Validation errors" section`)
   for (const key of specOps.keys())
     if (!documented.has(key)) errors.push(`openapi: ${key} is in the spec but has no documentation`)
   return errors

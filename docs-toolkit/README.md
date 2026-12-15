@@ -19,4 +19,4 @@ Arena-specific files:
 ## Checks
 
 - `npm run check`: links, nav, metadata, and parity between the docs and `openapi/arena.json`.
-- `npm run test:seeded`: plants 12 known mistakes in a temporary copy and confirms the checker catches each.
+- `npm run test:seeded`: plants 18 known mistakes in a temporary copy and confirms the checker catches each.
