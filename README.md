@@ -48,42 +48,18 @@ npm run dev
 
 Open http://localhost:3000. Run `npm run check` before you open a PR.
 
-## Set up the docs assistant
+## Docs assistant
 
-Readers can ask about a page, a section or highlighted text. The assistant finds matching sections of these docs, sends them to a language model, and shows an answer with links to the sections it used.
+Readers can ask about a page, a section or highlighted text. Answers use only these docs and link to the sections they cite. It runs on Groq's free plan and needs one environment variable:
 
-1. Create a free key at [console.groq.com](https://console.groq.com). No payment card is needed, and the free plan stops at its limits instead of charging.
-2. For local use, put the key in `.env.local`. Git ignores this file. Then restart `npm run dev`.
+```bash
+# .env.local, which Git ignores
+GROQ_API_KEY=your_key
+```
 
-   ```bash
-   GROQ_API_KEY=your_key
-   ```
+Without a key, the site builds and works as before, and the panel says the assistant is not set up.
 
-3. For the live site, add `GROQ_API_KEY` in the Vercel project under **Settings, Environment Variables**, then redeploy.
-
-| Variable | Required | Default |
-|---|---|---|
-| `GROQ_API_KEY` | Yes | None |
-| `ASSISTANT_MODEL` | No | `openai/gpt-oss-120b` |
-| `ASSISTANT_FALLBACK_MODEL` | No | `openai/gpt-oss-20b`, used when the first model is busy |
-| `ASSISTANT_BASE_URL` | No | `https://api.groq.com/openai/v1` |
-
-**Without a key,** the site builds and works as before. The panel says the assistant is not set up and offers the site search.
-
-### How it works
-
-1. `lib/assistant/passages.ts` cuts the Markdown copy of each page into sections and adds the matching facts from `openapi/arena.json`.
-2. `lib/assistant/retrieve.ts` ranks the sections with BM25 keyword search plus a short synonym list. There is no vector database.
-3. `lib/assistant/provider.ts` calls the model. It is the only file that knows about Groq.
-4. `lib/assistant/answer.ts` checks the citations. The model returns only source numbers, and the links come from the docs. An answer with no valid source is shown as "Not found in these docs".
-
-### Limits
-
-- A correct link does not prove that the sentence beside it is correct. The panel tells readers to check the sources.
-- All visitors share the Groq free quota. Each visitor can ask about 4 questions a minute and 20 an hour. The count is kept in memory on each server instance, so it is approximate.
-- Questions go to Groq. This site does not store or log them, and a conversation is gone after a reload.
-
-`npm run test:assistant` tests the search, request checks, citations and error handling with a fake provider, so it needs no key. It is part of `npm run check` and needs Node.js 22.15 or later.
+For prerequisites, dependencies, setup, testing, deployment and troubleshooting, see [Build, run and maintain the docs assistant](docs/docs-assistant.md).
 
 ## Add a page
 
