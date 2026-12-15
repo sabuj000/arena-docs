@@ -48,6 +48,19 @@ npm run dev
 
 Open http://localhost:3000. Run `npm run check` before you open a PR.
 
+## Docs assistant
+
+Readers can ask about a page, a section or highlighted text. Answers use only these docs and link to the sections they cite. It runs on Groq's free plan and needs one environment variable:
+
+```bash
+# .env.local, which Git ignores
+GROQ_API_KEY=your_key
+```
+
+Without a key, the site builds and works as before, and the panel says the assistant is not set up.
+
+For prerequisites, dependencies, setup, testing, deployment and troubleshooting, see [Build, run and maintain the docs assistant](docs/docs-assistant.md).
+
 ## Add a page
 
 1. Create `app/docs/<section>/<slug>/page.mdx` with an `export const metadata` block.
