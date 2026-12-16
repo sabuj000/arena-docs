@@ -39,6 +39,7 @@ export const needsMark = (result: Result) => result.status === 'answered' && res
 export const needsSources = (result: Result) => result.status === 'answered' && result.supported?.length !== result.sources.length
 export const leftToMark = (run: Run) => run.results.filter((result) => needsMark(result) || needsSources(result)).length
 export const isComplete = (run: Run) => run.results.length === run.questions
+export const markedRuns = () => runFiles().map(loadRun).filter((run) => isComplete(run) && leftToMark(run) === 0)
 
 export type Score = { got: number; of: number }
 export type Scores = { precision: Score; coverage: Score; citations: Score; refusals: Score }

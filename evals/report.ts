@@ -1,9 +1,6 @@
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { DIR, inWords, isComparable, isComplete, leftToMark, loadRun, MEASURES, percent, runFiles, score, type Result, type Run } from './log'
+import { inWords, isComparable, MEASURES, percent, score, type Result, type Run } from './log'
 
-// Builds the dashboard, one HTML file you can open in a browser: npm run eval:report
+// Writes the dashboard as one HTML page. The site shows it at /accuracy, and npm run eval:report saves a copy.
 
 const SITE = 'https://arena-docs.vercel.app'
 const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
@@ -65,7 +62,7 @@ export function report(runs: Run[]): string {
   })
 
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docs assistant accuracy</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docs assistant accuracy</title><meta name="description" content="How often the Arena docs assistant answers correctly, with every question, answer and source."><meta property="og:title" content="Docs assistant accuracy"><meta property="og:description" content="Every test question, answer and source, scored against the docs.">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#16181d;--muted:#5b6270;--line:#e3e6ec;--accent:#4f5bd5;--bad:#b42318;--good:#146c43}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e8eaf0;--muted:#9aa1b2;--line:#262a33;--accent:#7d88ff;--bad:#ff9b8f;--good:#7bd7a6}}
@@ -80,28 +77,13 @@ summary{cursor:pointer;font-size:22px;font-weight:700;margin-top:48px}.scroll{ov
 @media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}ol{padding-left:20px}}
 </style></head><body>
 <h1>Docs assistant accuracy</h1>
-<p class="lead">${run.results.length} questions asked on ${when(run)} and marked by ${escape(run.markedBy ?? 'an unnamed person')}. Model: ${escape(run.model)}. Code: ${escape(run.code)}. Questions written by: ${[...writers].map(([name, count]) => `${escape(name)} (${count})`).join(', ')}. Questions from people who did not build the assistant give the fairest scores.</p>
+<p class="lead">How often the <a href="${SITE}/docs/api/purchases">Arena docs assistant</a> is right. It was asked ${run.results.length} questions on ${when(run)}, and each answer was compared with the docs. Questions by ${[...writers].map(([name, count]) => (writers.size > 1 ? `${escape(name)} (${count})` : escape(name))).join(', ')}. Marked by ${escape(run.markedBy ?? 'an unnamed person')}.</p>
 <div class="tiles">${tiles}</div>
-<h2>Needs attention (${fix.length})</h2>
+<h2>Not fully correct (${fix.length})</h2>
 ${fix.length ? fix.map(row).join('\n') : '<p>Every answer was correct, and every link backed it up.</p>'}
-<details><summary>No problems found (${fine.length})</summary>${fine.map(row).join('\n')}</details>
+<details><summary>Fully correct (${fine.length})</summary>${fine.map(row).join('\n')}</details>
 <h2>All runs</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Date</th>${MEASURES.map(({ name }) => `<th scope="col">${name}</th>`).join('')}<th scope="col">Model</th><th scope="col">Code</th><th scope="col">Questions</th></tr></thead><tbody>${history.join('')}</tbody></table></div>
 </body></html>
 `
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const all = runFiles().map((file) => ({ file, run: loadRun(file) }))
-  const ready = all.filter(({ run }) => isComplete(run) && leftToMark(run) === 0)
-  for (const { file, run } of all) {
-    if (!isComplete(run)) console.log(`Left out ${file}: it stopped at ${run.results.length} of ${run.questions} questions.`)
-    else if (leftToMark(run)) console.log(`Left out ${file}: ${leftToMark(run)} answers still need a mark. Run npm run eval:mark ${file}`)
-  }
-  if (!ready.length) {
-    console.error('There is no marked run to show yet.')
-    process.exit(1)
-  }
-  writeFileSync(join(DIR, 'report.html'), report(ready.map(({ run }) => run)))
-  console.log('Saved evals/report.html. Open it in a browser.')
 }
