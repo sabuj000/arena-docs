@@ -3,7 +3,8 @@ import type { Passage } from './passages'
 // Finds the docs sections most likely to answer a question, with BM25 keyword ranking.
 // The site search needs every word to match, which suits short queries but not full questions.
 
-const MAX_PASSAGES = 6
+const MAX_PASSAGES = 7
+const FROM_THIS_PAGE = 3 // the best sections of the reader's page are always sent
 const MAX_PASSAGES_OF_PAGE = 14 // for "summarize this page", enough for the longest page
 const MAX_PASSAGE_CHARS = 2200
 
@@ -48,6 +49,8 @@ const SYNONYMS: [reader: string, docs: string][] = [
   ['tie tied same', 'equal share'],
   ['badge trophy milestone', 'achievement unlock'],
   ['give reward prize free', 'grant'],
+  ['spend', 'consume'],
+  ['message', 'event'],
   ['notification callback alert', 'webhook event endpoint'],
   ['down offline unreachable', 'retries'],
   ['throttle throttled throttling quota', 'rate limit 429'],
@@ -116,7 +119,7 @@ export function retrieve(index: Index, query: Query, limit = MAX_PASSAGES): Pass
       if (!count) continue
       score += weight * (index.rarity.get(word) ?? 0) * ((count * 2.2) / (count + 1.2 * (0.4 + 0.6 * (length / index.averageLength))))
     }
-    // The current page is a hint: it lifts its own sections but cannot outrank a much better match.
+    // The current page is a hint: it lifts its own sections a little.
     // It comes first only when the reader says "this page".
     if (passage.path === query.path) score = score * 1.2 + (aboutThisPage ? 1000 : 0.5)
     return { passage, score, order }
@@ -126,12 +129,14 @@ export function retrieve(index: Index, query: Query, limit = MAX_PASSAGES): Pass
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .map((item) => item.passage)
 
-  // Two sections get a place whatever their score: the one the reader highlighted or asked from,
-  // and the best one for the previous question, so "which errors can it return?" keeps its subject.
+  // Some sections get a place whatever their score: the one the reader highlighted or asked from, the best
+  // one for the previous question, so "which errors can it return?" keeps its subject, and the best ones
+  // on the reader's page, because most questions are about the page in front of them.
   const previous = query.earlier?.at(-1)
   const pinned = [
     query.section ? index.entries.find((entry) => entry.passage.url === current)?.passage : undefined,
     previous ? retrieve(index, { question: previous, path: query.path }, 1)[0] : undefined,
+    ...(limit > 1 ? ranked.filter((passage) => passage.path === query.path).slice(0, FROM_THIS_PAGE) : []),
   ].filter((passage) => passage !== undefined)
   const all = [...new Set([...pinned, ...ranked])]
   if (aboutThisPage) return all.filter((passage) => passage.path === query.path).slice(0, MAX_PASSAGES_OF_PAGE)
