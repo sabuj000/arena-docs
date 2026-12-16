@@ -59,6 +59,8 @@ GROQ_API_KEY=your_key
 
 Without a key, the site builds and works as before, and the panel says the assistant is not set up.
 
+The [accuracy dashboard](https://arena-docs.vercel.app/accuracy) shows how often it is right, with every test question and answer.
+
 For prerequisites, dependencies, setup, testing, deployment and troubleshooting, see [Build, run and maintain the docs assistant](docs/docs-assistant.md).
 
 ## Add a page

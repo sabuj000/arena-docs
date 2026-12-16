@@ -190,7 +190,7 @@ Use this to score the assistant on a fixed set of questions and see whether a ch
    npm run eval:mark
    ```
 
-4. Build the dashboard, then open `evals/report.html` in a browser:
+4. Build a local copy of the dashboard, then open `evals/report.html` in a browser:
 
    ```bash
    npm run eval:report
@@ -206,6 +206,8 @@ Each question has these fields:
 | `answerable` | `true` if the docs contain the answer |
 | `expected` | The answer to mark against. Only when `answerable` is `true` |
 | `section` | The address of the section with the answer. Only when `answerable` is `true` |
+
+5. Commit the new file in `evals/runs/`. After the next deployment, the [public dashboard](https://arena-docs.vercel.app/accuracy) includes the run.
 
 The dashboard shows four scores:
 
@@ -338,7 +340,9 @@ This pattern is called retrieval-augmented generation (RAG).
 | `evals/questions.json` | The questions used to measure accuracy |
 | `evals/run.ts` | Asks the questions and saves the replies |
 | `evals/mark.ts` | Records your marks |
-| `evals/report.ts` | Builds the dashboard |
+| `evals/report.ts` | Writes the dashboard page |
+| `evals/save-report.ts` | Saves a local copy of the dashboard |
+| `app/accuracy/route.ts` | Shows the dashboard on the site, at `/accuracy` |
 | `evals/log.ts` | Reads and saves runs, and counts the scores |
 | `scripts/ts-loader.mjs` | Lets Node.js run the TypeScript tests without a build |
 
