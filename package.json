@@ -11,6 +11,9 @@
     "check:spec": "node scripts/check-spec.mjs",
     "test:seeded": "node scripts/seeded-error-test.mjs",
     "test:assistant": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-loader.mjs --test tests/*.test.ts",
+    "eval": "node --env-file-if-exists=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-loader.mjs evals/run.ts",
+    "eval:mark": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-loader.mjs evals/mark.ts",
+    "eval:report": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-loader.mjs evals/report.ts",
     "check": "node scripts/check-docs.mjs && node scripts/check-spec.mjs && npm run test:assistant"
   },
   "dependencies": {
