@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { nav } from '../lib/nav'
 import { loadPassages } from '../lib/assistant/passages'
 import { buildPassageIndex, passageForPrompt, retrieve } from '../lib/assistant/retrieve'
-import { freshWords, otherWords, sameWords, type Question } from './questions'
+import { freshWords, onThePage, otherWords, sameWords, type Question } from './questions'
 
 const passages = loadPassages()
 const index = buildPassageIndex(passages)
@@ -14,9 +14,9 @@ const find = (url: string) => {
   return passage
 }
 
-// Readers always ask from some page, so every question is asked from an unrelated one.
+// Readers always ask from some page. Unless the question names its page, it is asked from an unrelated one.
 const missed = (questions: Question[]) =>
-  questions.filter(({ ask, expect }) => !urls(retrieve(index, { question: ask, path: '/docs/changelog' })).some((url) => expect.includes(url)))
+  questions.filter(({ ask, expect, page = '/docs/changelog' }) => !urls(retrieve(index, { question: ask, path: page })).some((url) => expect.includes(url)))
 
 test('every docs page has sections, and every section has its own URL', () => {
   for (const { href } of nav.flatMap((group) => group.items)) assert.ok(passages.some((passage) => passage.path === href), href)
@@ -24,7 +24,7 @@ test('every docs page has sections, and every section has its own URL', () => {
 })
 
 test('every expected section in the question list exists', () => {
-  for (const question of [...sameWords, ...otherWords, ...freshWords]) question.expect.forEach(find)
+  for (const question of [...sameWords, ...otherWords, ...freshWords, ...onThePage]) question.expect.forEach(find)
 })
 
 test('questions that use the words of the docs always find their section', () => {
@@ -34,6 +34,11 @@ test('questions that use the words of the docs always find their section', () =>
 test('questions in other words find their section at least 18 times in 20', () => {
   const misses = missed([...otherWords, ...freshWords])
   assert.ok(misses.length <= 2, misses.map((question) => question.ask).join('\n'))
+})
+
+test('questions about the page the reader is on find their section at least 10 times in 11', () => {
+  const misses = missed(onThePage)
+  assert.ok(misses.length <= 1, misses.map((question) => question.ask).join('\n'))
 })
 
 test('a follow-up keeps the subject of the earlier question', () => {

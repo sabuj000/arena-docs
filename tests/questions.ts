@@ -44,3 +44,20 @@ export const freshWords: Question[] = [
   { ask: 'How many people can be in one game?', expect: ['/docs/guides/game-patterns#the-four-building-blocks', '/docs/api/matches#create-a-match', '/docs/api/matches#the-match-object', '/docs/guides/game-patterns#choose-a-pattern'] },
   { ask: 'How do I erase somebody from the system?', expect: ['/docs/api/players#delete-a-player'] },
 ]
+
+// Asked from the page that holds the answer, in the reader's own words. Added after the live assistant missed
+// "What happens if I buy 101 items at once?" on the Purchases page. The other questions were written before
+// the ranking was changed to favor the reader's page.
+export const onThePage: Question[] = [
+  { page: '/docs/api/purchases', ask: 'What happens if I buy 101 items at once?', expect: ['/docs/api/purchases#create-a-purchase'] },
+  { page: '/docs/api/purchases', ask: 'How do I see everything someone bought before?', expect: ['/docs/api/purchases#list-purchases', '/docs/api/purchases#list-player-entitlements'] },
+  { page: '/docs/api/players', ask: 'How short can the name be?', expect: ['/docs/api/players#create-a-player', '/docs/api/players#update-a-player'] },
+  { page: '/docs/api/players', ask: 'Can I bring somebody back after removing them?', expect: ['/docs/api/players#delete-a-player'] },
+  { page: '/docs/api/matches', ask: 'What do I send when the game is over?', expect: ['/docs/api/matches#end-a-match'] },
+  { page: '/docs/api/matches', ask: 'What if the lobby is already full?', expect: ['/docs/api/matches#join-a-match'] },
+  { page: '/docs/api/leaderboards', ask: 'Does a worse result replace a better one?', expect: ['/docs/api/leaderboards#submit-a-score', '/docs/api/leaderboards#the-leaderboard-object'] },
+  { page: '/docs/api/inventory', ask: 'What if they try to spend more than they have?', expect: ['/docs/api/inventory#consume-an-item'] },
+  { page: '/docs/api/achievements', ask: 'What if they already earned it?', expect: ['/docs/api/achievements#unlock-an-achievement'] },
+  { page: '/docs/webhooks', ask: 'Could I receive the same message two times?', expect: ['/docs/webhooks#handle-duplicates-and-ordering'] },
+  { page: '/docs/get-started/authentication', ask: 'What should I do if mine leaked?', expect: ['/docs/get-started/authentication#rotate-a-key'] },
+]

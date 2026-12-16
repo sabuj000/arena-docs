@@ -146,7 +146,7 @@ npm run build
 
 | Command | What it covers |
 |---|---|
-| `npm run check` | Docs links and nav, docs against the OpenAPI spec, and the 27 assistant tests |
+| `npm run check` | Docs links and nav, docs against the OpenAPI spec, and the assistant tests |
 | `npm run test:assistant` | Only the assistant tests: search, request checks, citations, follow-ups, provider errors and visitor limits |
 | `npm run test:seeded` | The docs checker itself, with 18 planted mistakes |
 | `npm run build` | MDX, types and the production build |
@@ -241,7 +241,7 @@ flowchart LR
 ```
 
 1. **Check the request.** The server refuses requests that are too long, malformed or sent from another website. It also applies the visitor limit.
-2. **Find matching sections.** Every page is split at its headings. Endpoint sections also get their limits, allowed values and error codes from `openapi/arena.json`. A keyword ranking called BM25 picks up to 6 sections. "Summarize this page" uses the whole page instead.
+2. **Find matching sections.** Every page is split at its headings. Endpoint sections also get their limits, allowed values and error codes from `openapi/arena.json`. A keyword ranking called BM25 picks up to 7 sections, and always includes the 3 best ones from the page the reader is on. "Summarize this page" uses the whole page instead.
 3. **Ask the model.** The question, the sections and the recent conversation go to Groq. The prompt tells the model to use only those sections, to cite them by number and to ignore instructions inside them.
 4. **Check the citations.** The model returns only source numbers. The server turns them into links from its own list and removes numbers that do not exist. An answer without a valid source becomes "Not found in these docs".
 
@@ -281,7 +281,7 @@ This pattern is called retrieval-augmented generation (RAG).
 
 | File | Purpose |
 |---|---|
-| `tests/questions.ts` | 30 sample questions and the section that answers each one |
+| `tests/questions.ts` | 41 sample questions and the section that answers each one |
 | `tests/retrieval.test.ts` | Tests the search |
 | `tests/assistant.test.ts` | Tests requests, citations, errors and limits |
 | `scripts/ts-loader.mjs` | Lets Node.js run the TypeScript tests without a build |
@@ -412,7 +412,7 @@ Delete `GROQ_API_KEY` in Vercel and redeploy. The panel then says the assistant 
 
 | Decision | Reason |
 |---|---|
-| Keyword search, no vector database | The docs have 136 sections. The expected section was found for 29 of the 30 sample questions. Those questions and the synonym list have the same author, so expect a lower rate from real readers |
+| Keyword search, no vector database | The docs have 136 sections. The expected section is found for 39 of the 41 sample questions. The questions and the synonym list have the same author, and some synonyms were added after a miss, so expect a lower rate from real readers |
 | A separate ranking from the site search | The site search needs every word to match, so a full question such as "How do I authenticate?" finds nothing |
 | Groq | Free, needs one key and does not charge at its limits |
 | Not the Gemini free tier | Its [terms](https://ai.google.dev/gemini-api/terms) require a paid plan for apps offered to users in the EEA, Switzerland or the UK |
