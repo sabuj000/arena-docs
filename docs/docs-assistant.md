@@ -172,6 +172,56 @@ The automated tests cannot judge what the model writes. Ask these questions afte
 
 Wording varies between runs. Check the facts and the links, not the exact text.
 
+### Measure accuracy
+
+Use this to score the assistant on a fixed set of questions and see whether a change helped. A person marks the answers, because a language model can miss small errors.
+
+1. Add your questions to `evals/questions.json`. Ask people who did not build the assistant to write them, and put their name in `from`. Include some that the docs cannot answer.
+2. Ask them all. This uses one question of your daily quota each, about 20 seconds apart:
+
+   ```bash
+   npm run eval
+   ```
+
+   The replies go into a new JSON file in `evals/runs/`. If the free limit runs out, run the command again later and it carries on.
+3. Mark the answers in your terminal. You give your name once, then see the expected answer beside each reply:
+
+   ```bash
+   npm run eval:mark
+   ```
+
+4. Build the dashboard, then open `evals/report.html` in a browser:
+
+   ```bash
+   npm run eval:report
+   ```
+
+Each question has these fields:
+
+| Field | Meaning |
+|---|---|
+| `from` | Who wrote the question |
+| `page` | The page it is asked from |
+| `question` | The question |
+| `answerable` | `true` if the docs contain the answer |
+| `expected` | The answer to mark against. Only when `answerable` is `true` |
+| `section` | The address of the section with the answer. Only when `answerable` is `true` |
+
+The dashboard shows four scores:
+
+| Score | How it is counted |
+|---|---|
+| Answer precision | Fully correct answers, out of all the answers it gave |
+| Coverage | Fully correct answers, out of the questions the docs can answer |
+| Citation precision | Links that back up the answer, out of all the links it showed |
+| Correct refusals | "Not found" replies, out of the questions the docs cannot answer |
+
+A partly correct answer does not count as correct. Scores are compared only between runs with the same questions. With 20 questions, one answer moves a score by 5 points or more, so ignore small changes.
+
+Commit the files in `evals/runs/` to keep the history. They hold test questions only. The site never saves what readers ask. Git ignores `evals/report.html`, because you can build it again.
+
+The 20 questions in the repository were written by Claude, which also helped to build the assistant and marked the first run. Treat their scores as a starting point.
+
 ## Deploy the assistant to Vercel
 
 The live site is the Vercel project `arena-docs`. Vercel builds a preview for every branch and updates the live site when `main` changes.
@@ -284,6 +334,12 @@ This pattern is called retrieval-augmented generation (RAG).
 | `tests/questions.ts` | 41 sample questions and the section that answers each one |
 | `tests/retrieval.test.ts` | Tests the search |
 | `tests/assistant.test.ts` | Tests requests, citations, errors and limits |
+| `tests/evals.test.ts` | Tests the evaluation questions, the scores and the dashboard |
+| `evals/questions.json` | The questions used to measure accuracy |
+| `evals/run.ts` | Asks the questions and saves the replies |
+| `evals/mark.ts` | Records your marks |
+| `evals/report.ts` | Builds the dashboard |
+| `evals/log.ts` | Reads and saves runs, and counts the scores |
 | `scripts/ts-loader.mjs` | Lets Node.js run the TypeScript tests without a build |
 
 ### Existing files that changed
@@ -293,7 +349,7 @@ This pattern is called retrieval-augmented generation (RAG).
 | `app/layout.tsx` | Adds the page button, the selection action and the panel |
 | `mdx-components.tsx` | Uses `SectionHeading` for `h2` and `h3` |
 | `next.config.mjs` | Ships the MDX pages with the endpoint |
-| `package.json` | Adds `test:assistant` and includes it in `check` |
+| `package.json` | Adds `test:assistant` and includes it in `check`. Adds the `eval` commands |
 | `README.md` | Links to this guide |
 
 ## Assistant API reference
@@ -376,7 +432,7 @@ Follow "Add a page" in the [README](../README.md#add-a-page). The assistant read
 
 ### Change how answers are written
 
-Edit `RULES` in `lib/assistant/prompt.ts`. Then repeat the questions in [Check real answers](#check-real-answers), because one rule can change other answers.
+Edit `RULES` in `lib/assistant/prompt.ts`. Then repeat the questions in [Check real answers](#check-real-answers), because one rule can change other answers. To compare scores before and after, see [Measure accuracy](#measure-accuracy).
 
 ### Replace the Groq key
 

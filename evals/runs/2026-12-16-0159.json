@@ -1,0 +1,330 @@
+{
+  "startedAt": "2026-12-16T01:59:34.175Z",
+  "model": "openai/gpt-oss-120b",
+  "code": "1a84867",
+  "questions": 20,
+  "markedBy": "Claude",
+  "results": [
+    {
+      "from": "Claude",
+      "page": "/docs/get-started/authentication",
+      "question": "One of our keys leaked. How do I replace it without downtime?",
+      "answerable": true,
+      "expected": "Create a new key, deploy it to the servers, then revoke the old key once traffic has moved. A revoked key returns 401 immediately.",
+      "section": "/docs/get-started/authentication#rotate-a-key",
+      "status": "answered",
+      "answer": "Create a new key, deploy the new key to all of your servers, and once traffic has fully switched to the new key, revoke the compromised key. Revoked keys will start returning `401` immediately, so you can confirm the old key is no longer usable. [1]",
+      "sources": [
+        "/docs/get-started/authentication#rotate-a-key"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/get-started/authentication",
+      "question": "Which key can I ship inside the game app?",
+      "answerable": true,
+      "expected": "A publishable key (pk_). It gives read-only access to leaderboards and achievements. Secret keys stay on the server.",
+      "section": "/docs/get-started/authentication#key-types",
+      "status": "answered",
+      "answer": "You can ship a **publishable** key in the game client. Publishable keys (`pk_test_…` for sandbox, `pk_live_…` for live) provide read‑only access to leaderboards and achievements and are safe to include in the client, whereas secret keys (`sk_…`) must stay on your server. [1]",
+      "sources": [
+        "/docs/get-started/authentication#key-types"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/conventions",
+      "question": "How many results can I get on one page?",
+      "answerable": true,
+      "expected": "1 to 100. The default is 25.",
+      "section": "/docs/api/conventions#pagination",
+      "status": "answered",
+      "answer": "A page can contain up to 100 objects (the `limit` query parameter accepts values from 1 to 100, default 25) [1] [2] [3]",
+      "sources": [
+        "/docs/api/conventions#pagination",
+        "/docs/api/players#list-players",
+        "/docs/api/matches#list-matches"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/conventions",
+      "question": "How many calls per second can I make while testing?",
+      "answerable": true,
+      "expected": "25 requests per second in the sandbox, per API key.",
+      "section": "/docs/api/conventions#rate-limits",
+      "status": "answered",
+      "answer": "In the sandbox (testing) you can make up to 25 requests per second per API key. [1] [2]",
+      "sources": [
+        "/docs/api/conventions#rate-limits",
+        "/docs/changelog#september-2026"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/players",
+      "question": "What happens if I delete a player by mistake?",
+      "answerable": true,
+      "expected": "Deletion is permanent. The inventory, scores and achievements are deleted too. Purchase records are kept without the player reference.",
+      "section": "/docs/api/players#delete-a-player",
+      "status": "answered",
+      "answer": "Deleting a player is permanent; the player and their inventory, scores, and achievements are removed and cannot be recovered. Purchase records are retained for accounting, but the reference to the deleted player is removed. A `player.deleted` webhook event is sent after the deletion. [1]",
+      "sources": [
+        "/docs/api/players#delete-a-player"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/players",
+      "question": "Can a suspended player still join a match?",
+      "answerable": true,
+      "expected": "No. A suspended player cannot join matches or submit scores.",
+      "section": "/docs/api/players#update-a-player",
+      "status": "answered",
+      "answer": "No. A suspended player cannot join a match. The player status description says a suspended player cannot join matches or submit scores [1]. If you try to join a match with a suspended player the API returns a `player_suspended` error (422) [2].",
+      "sources": [
+        "/docs/api/players#update-a-player",
+        "/docs/api/matches#join-a-match"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/matches",
+      "question": "Can someone join after the match has started?",
+      "answerable": true,
+      "expected": "No. Only a pending match accepts players. Otherwise the request returns 409 match_not_joinable.",
+      "section": "/docs/api/matches#join-a-match",
+      "status": "answered",
+      "answer": "No. Players can only join a match while it is in the `pending` state. Once the match is started and becomes `active`, the join endpoint returns a `409` `match_not_joinable` error, indicating the match is not pending [1] [2].",
+      "sources": [
+        "/docs/api/matches#match-states",
+        "/docs/api/matches#join-a-match"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/matches",
+      "question": "Does ending a match update the leaderboard?",
+      "answerable": true,
+      "expected": "No. Scores are submitted separately.",
+      "section": "/docs/api/matches#end-a-match",
+      "status": "answered",
+      "answer": "No. Ending a match does not update the leaderboard; you must submit scores separately (e.g., via the leaderboard scores endpoint) [1] [2].",
+      "sources": [
+        "/docs/api/matches#end-a-match",
+        "/docs/guides/ranked-match#4-update-the-leaderboard"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/leaderboards",
+      "question": "What time does a weekly leaderboard reset?",
+      "answerable": true,
+      "expected": "At 00:00 UTC. The docs do not say on which day.",
+      "section": "/docs/api/leaderboards#the-leaderboard-object",
+      "status": "answered",
+      "answer": "A weekly leaderboard resets at 00:00 UTC. [1]",
+      "sources": [
+        "/docs/api/leaderboards#the-leaderboard-object"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/inventory",
+      "question": "How do I give one player 5,000 coins?",
+      "answerable": true,
+      "expected": "One grant allows 1 to 1000, so send several requests. A grant over the most the player can own returns item_limit_reached.",
+      "section": "/docs/api/inventory#grant-an-item",
+      "status": "answered",
+      "answer": "Use the **grant** endpoint `POST /v1/players/{player_id}/inventory/grants` and send an `Idempotency-Key` header. The request body must include the coin item’s `item_id` and a `quantity` between 1 and 1000 [1]. Because the per‑request limit is 1‑1000, you need multiple calls to reach 5,000 (e.g., five requests with `quantity: 1000` each, or any combination that sums to 5,000) [1]. Example for one batch:\n```bash\ncurl https://api.arena.example/v1/players/plr_123/inventory/grants \\\n  -H \"Authorization: Bearer sk_test_YOUR_KEY\" \\\n  -H \"Idempotency-Key: grant-5000-coins-1\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_id\": \"<coin_item_id>\", \"quantity\": 1000, \"reason\": \"big_reward\"}'\n```\nRepeat with new idempotency keys until the total granted equals 5,000. If a grant would exceed the player’s maximum allowed for that item, the API returns `item_limit_reached` (422) [1].",
+      "sources": [
+        "/docs/api/inventory#grant-an-item"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/purchases",
+      "question": "The player already used some of the items. What does a refund take back?",
+      "answerable": true,
+      "expected": "Only the granted items the player still owns. revoked_quantity is then lower than the purchased quantity.",
+      "section": "/docs/api/purchases#refund-a-purchase",
+      "status": "answered",
+      "answer": "A refund removes only the items the player still owns; any items already consumed are not taken back. The quantity that is actually revoked is returned in the `revoked_quantity` field of the refund object. [1] [2]",
+      "sources": [
+        "/docs/api/purchases#refund-a-purchase",
+        "/docs/guides/items-and-purchases#refund-safely"
+      ],
+      "mark": "correct",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/webhooks",
+      "question": "How fast must my endpoint reply?",
+      "answerable": true,
+      "expected": "With a 2xx status within 10 seconds.",
+      "section": "/docs/webhooks#set-up-an-endpoint",
+      "status": "answered",
+      "answer": "Your endpoint must return a 2xx HTTP status within 10 seconds of receiving the POST request [1].",
+      "sources": [
+        "/docs/webhooks#set-up-an-endpoint"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/webhooks",
+      "question": "Events arrived in the wrong order. What should I do?",
+      "answerable": true,
+      "expected": "This can happen. Use created_at, or fetch the resource, before acting on state.",
+      "section": "/docs/webhooks#handle-duplicates-and-ordering",
+      "status": "answered",
+      "answer": "Events may be delivered out of order; use the `created_at` timestamp (or retrieve the resource) to determine the correct sequence before applying state changes [1].",
+      "sources": [
+        "/docs/webhooks#handle-duplicates-and-ordering"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/get-started/sandbox",
+      "question": "Will resetting the sandbox delete my API keys?",
+      "answerable": true,
+      "expected": "No. API keys and webhook endpoints are kept.",
+      "section": "/docs/get-started/sandbox#reset-the-sandbox",
+      "status": "answered",
+      "answer": "No. Resetting the sandbox only deletes sandbox data (players, matches, scores, inventory and purchases) and restores the seed data; API keys and webhook endpoints are kept [1].",
+      "sources": [
+        "/docs/get-started/sandbox#reset-the-sandbox"
+      ],
+      "mark": "correct",
+      "supported": [
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/changelog",
+      "question": "How do I test a purchase that stays pending?",
+      "answerable": true,
+      "expected": "Use the payment token tok_test_slow. The purchase stays pending for 30 seconds, then succeeds. The demo sandbox does not support it.",
+      "section": "/docs/get-started/sandbox#test-payment-tokens",
+      "status": "answered",
+      "answer": "Create a purchase using the test token `tok_test_slow` as the `payment_token`. This token makes the purchase stay in the `pending` state for ~30 seconds before succeeding, letting you test webhook handling [1]. You can use the same curl request shown in the “Sell an item” example, just replace `payment_token` with `tok_test_slow` [2].",
+      "sources": [
+        "/docs/get-started/sandbox#test-payment-tokens",
+        "/docs/guides/items-and-purchases#sell-an-item"
+      ],
+      "mark": "partly",
+      "supported": [
+        true,
+        true
+      ]
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/purchases",
+      "question": "Which currencies can I charge players in?",
+      "answerable": false,
+      "status": "not_found",
+      "answer": "",
+      "sources": []
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/sdks",
+      "question": "Is there an Android SDK?",
+      "answerable": false,
+      "status": "not_found",
+      "answer": "",
+      "sources": []
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/conventions",
+      "question": "What uptime do you guarantee?",
+      "answerable": false,
+      "status": "not_found",
+      "answer": "",
+      "sources": []
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/get-started/authentication",
+      "question": "How do I invite a teammate to the dashboard?",
+      "answerable": false,
+      "status": "not_found",
+      "answer": "",
+      "sources": []
+    },
+    {
+      "from": "Claude",
+      "page": "/docs/api/players",
+      "question": "How long do you keep my data after I close my account?",
+      "answerable": false,
+      "status": "answered",
+      "answer": "When you delete a player, the player record, inventory, scores and achievements are removed permanently. Purchase records are retained for accounting, but the player reference is removed [1].",
+      "sources": [
+        "/docs/api/players#delete-a-player"
+      ],
+      "supported": [
+        true
+      ]
+    }
+  ]
+}
