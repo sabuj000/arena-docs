@@ -1,4 +1,4 @@
-import { inWords, isComparable, MEASURES, percent, score, type Result, type Run } from './log'
+import { inWords, isComparable, MEASURES, percent, score, tokensPerQuestion, type Result, type Run } from './log'
 
 // Writes the dashboard as one HTML page. The site shows it at /accuracy, and npm run eval:report saves a copy.
 
@@ -52,13 +52,20 @@ export function report(runs: Run[]): string {
 <p>${now === null ? 'Nothing to score' : `${now}%`}</p><p class="meaning">${meaning}</p>${trend(history)}${change ? `<p class="change">${change}</p>` : ''}</section>`
   }).join('\n')
 
+  // The free plan's daily token limit. Keep it in step with "Limits and cost" in docs/docs-assistant.md.
+  const DAILY_TOKENS = 200_000
+  const tokens = tokensPerQuestion(run.results)
+  const quota = tokens
+    ? `<p class="quota">Quota use: each question took ${tokens.total.toLocaleString('en-US')} tokens on average (${tokens.prompt.toLocaleString('en-US')} sent, ${tokens.answer.toLocaleString('en-US')} in the answer), so the free plan's limit of ${DAILY_TOKENS.toLocaleString('en-US')} tokens a day covers about ${Math.floor(DAILY_TOKENS / tokens.total).toLocaleString('en-US')} questions. A starter button's answer uses tokens the first time only: after that it comes from a cache.</p>`
+    : ''
+
   const writers = new Map<string, number>()
   for (const { from } of run.results) writers.set(from, (writers.get(from) ?? 0) + 1)
   const fix = run.results.filter((result) => outcome(result).bad)
   const fine = run.results.filter((result) => !fix.includes(result))
   const history = [...runs].reverse().map((other) => {
     const values = score(other.results)
-    return `<tr><th scope="row">${when(other)}</th>${MEASURES.map(({ key }) => `<td>${inWords(values[key])}</td>`).join('')}<td>${escape(other.model)}</td><td>${escape(other.code)}</td><td>${isComparable(other, run) ? 'Same' : 'Different'}</td></tr>`
+    return `<tr><th scope="row">${when(other)}</th>${MEASURES.map(({ key }) => `<td>${inWords(values[key])}</td>`).join('')}<td>${tokensPerQuestion(other.results)?.total.toLocaleString('en-US') ?? 'Not recorded'}</td><td>${escape(other.model)}</td><td>${escape(other.code)}</td><td>${isComparable(other, run) ? 'Same' : 'Different'}</td></tr>`
   })
 
   return `<!doctype html>
@@ -67,7 +74,7 @@ export function report(runs: Run[]): string {
 :root{color-scheme:light dark;--bg:#fff;--fg:#16181d;--muted:#5b6270;--line:#e3e6ec;--accent:#4f5bd5;--bad:#b42318;--good:#146c43}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e8eaf0;--muted:#9aa1b2;--line:#262a33;--accent:#7d88ff;--bad:#ff9b8f;--good:#7bd7a6}}
 *{box-sizing:border-box}body{margin:0 auto;max-width:1080px;padding:40px 24px 80px;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
-h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:48px 0 12px}p{margin:0}a{color:var(--accent)}.lead{color:var(--muted);max-width:75ch}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:48px 0 12px}p{margin:0}a{color:var(--accent)}.lead,.quota{color:var(--muted);max-width:75ch}.quota{margin-top:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;margin-top:32px;padding:24px 0;border-block:1px solid var(--line)}
 .tile{display:flex;flex-direction:column}.tile h2{font-size:16px;margin:0}.value{font-size:34px;font-weight:650;line-height:1.3}.meaning,.change{color:var(--muted);font-size:14px}.meaning{margin:6px 0 12px}
 .trend{width:100%;max-width:256px;margin-top:auto;overflow:visible}.trend polyline{fill:none;stroke:var(--accent);stroke-width:2}.trend circle{fill:var(--accent);stroke:var(--bg);stroke-width:2}.trend text{fill:var(--muted);font-size:12px}.grid{stroke:var(--line)}
@@ -79,11 +86,12 @@ summary{cursor:pointer;font-size:22px;font-weight:700;margin-top:48px}.scroll{ov
 <h1>Docs assistant accuracy</h1>
 <p class="lead">How often the <a href="${SITE}/docs/api/purchases">Arena docs assistant</a> is right. It was asked ${run.results.length} questions on ${when(run)}, and each answer was compared with the docs. Questions by ${[...writers].map(([name, count]) => (writers.size > 1 ? `${escape(name)} (${count})` : escape(name))).join(', ')}. Marked by ${escape(run.markedBy ?? 'an unnamed person')}.</p>
 <div class="tiles">${tiles}</div>
+${quota}
 <h2>Not fully correct (${fix.length})</h2>
 ${fix.length ? fix.map(row).join('\n') : '<p>Every answer was correct, and every link backed it up.</p>'}
 <details><summary>Fully correct (${fine.length})</summary>${fine.map(row).join('\n')}</details>
 <h2>All runs</h2>
-<div class="scroll"><table><thead><tr><th scope="col">Date</th>${MEASURES.map(({ name }) => `<th scope="col">${name}</th>`).join('')}<th scope="col">Model</th><th scope="col">Code</th><th scope="col">Questions</th></tr></thead><tbody>${history.join('')}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th scope="col">Date</th>${MEASURES.map(({ name }) => `<th scope="col">${name}</th>`).join('')}<th scope="col">Tokens per question</th><th scope="col">Model</th><th scope="col">Code</th><th scope="col">Questions</th></tr></thead><tbody>${history.join('')}</tbody></table></div>
 </body></html>
 `
 }

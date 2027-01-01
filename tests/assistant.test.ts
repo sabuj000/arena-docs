@@ -6,6 +6,7 @@ import { loadPassages, type Passage } from '../lib/assistant/passages'
 import { buildPrompt } from '../lib/assistant/prompt'
 import { LIMITS, type AskError, type AskReply } from '../lib/assistant/types'
 import { InvalidRequest, parseRequest } from '../lib/assistant/validate'
+import { clearCache } from '../lib/assistant/starter-cache'
 import { checkVisitor } from '../lib/assistant/visitor-limit'
 
 // The provider is faked by replacing fetch, so these tests need no key, no network and no quota.
@@ -27,6 +28,7 @@ const draft = (supported: boolean, answer: string) => () =>
 const status = (code: number, headers: Record<string, string> = {}) => () => new Response('{}', { status: code, headers })
 
 beforeEach(() => {
+  clearCache()
   calls = []
   replies = []
   logged = []
@@ -191,4 +193,63 @@ test('a visitor can ask 4 questions a minute and 20 an hour', () => {
   assert.equal(checkVisitor('someone-else', start + 1000), 0)
   for (let count = 4; count < 20; count += 1) assert.equal(checkVisitor('limit', start + count * 60_000), 0)
   assert.ok(checkVisitor('limit', start + 30 * 60_000) > 60)
+})
+
+// ---- Token counts and the starter cache ----
+
+const withUsage = (answer: string) => () =>
+  Response.json({
+    choices: [{ message: { content: JSON.stringify({ supported: true, answer }) } }],
+    usage: { prompt_tokens: 2100, completion_tokens: 340, total_tokens: 2440 },
+  })
+
+test('the tokens an answer used are returned to the server and logged without the question', async () => {
+  const realLog = console.log
+  const lines: string[] = []
+  console.log = (...args: unknown[]) => void lines.push(args.join(' '))
+  try {
+    replies = [withUsage('Within 14 days [1].')]
+    const result = await ask(body({ question: 'My private refund question' }), newVisitor())
+    assert.deepEqual(result.usage, { prompt: 2100, answer: 340 })
+    assert.equal('usage' in (result.body as object), false)
+    assert.match(lines.join('\n'), /2100 prompt \+ 340 answer tokens/)
+    assert.doesNotMatch(lines.join('\n'), /private/)
+  } finally {
+    console.log = realLog
+  }
+})
+
+test('a starter button asked twice on the same page calls the provider once', async () => {
+  replies = [draft(true, 'Purchases can be refunded [1].')]
+  const first = await ask(body({ question: 'Summarize this page' }), newVisitor())
+  const second = await ask(body({ question: 'Summarize this page' }), newVisitor())
+  assert.equal(calls.length, 1)
+  assert.deepEqual(second.body, first.body)
+  assert.equal(second.fromCache, true)
+})
+
+test('a cached answer does not count towards the visitor limit', async () => {
+  replies = [draft(true, 'Purchases can be refunded [1].')]
+  const reader = newVisitor()
+  for (let i = 0; i < 6; i++) assert.equal((await ask(body({ question: 'Summarize this page' }), reader)).status, 200)
+  assert.equal(calls.length, 1)
+})
+
+test('starters are cached per page and section, and only with nothing else attached', async () => {
+  replies = Array.from({ length: 5 }, () => draft(true, 'Purchases can be refunded [1].'))
+  await ask(body({ question: 'Summarize this page' }), newVisitor())
+  await ask(body({ question: 'Summarize this section', section: 'refund-a-purchase' }), newVisitor())
+  await ask(body({ question: 'Summarize this page', history: [{ role: 'user', content: 'Hi' }] }), newVisitor())
+  await ask(body({ question: 'Summarize this page', selection: 'Sends purchase.refunded' }), newVisitor())
+  await ask(body(), newVisitor()) // a typed question
+  assert.equal(calls.length, 5)
+})
+
+test('a starter that found nothing is asked again next time', async () => {
+  replies = [draft(false, ''), draft(true, 'Purchases can be refunded [1].')]
+  const first = await ask(body({ question: 'What should I read next?' }), newVisitor())
+  const second = await ask(body({ question: 'What should I read next?' }), newVisitor())
+  assert.equal((first.body as AskReply).status, 'not_found')
+  assert.equal((second.body as AskReply).status, 'answered')
+  assert.equal(calls.length, 2)
 })

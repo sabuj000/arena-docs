@@ -20,6 +20,7 @@ export type Result = Question & {
   sources: string[]
   mark?: Mark
   supported?: boolean[] // for each source, whether it backs up the answer
+  tokens?: { prompt: number; answer: number } // what the provider counted for this question
 }
 
 export type Run = { startedAt: string; model: string; code: string; questions: number; markedBy?: string; results: Result[] }
@@ -56,6 +57,17 @@ export function score(results: Result[]): Scores {
     citations: { got: links.filter(Boolean).length, of: links.length },
     refusals: { got: others.filter((result) => result.status === 'not_found').length, of: others.length },
   }
+}
+
+// Average tokens per question, for runs that recorded them. The free plan allows 200,000 a day.
+export function tokensPerQuestion(results: Result[]): { prompt: number; answer: number; total: number } | null {
+  const counted = results.flatMap((result) => (result.tokens ? [result.tokens] : []))
+  if (counted.length === 0) return null
+  const average = (pick: (tokens: { prompt: number; answer: number }) => number) =>
+    Math.round(counted.reduce((sum, tokens) => sum + pick(tokens), 0) / counted.length)
+  const prompt = average((tokens) => tokens.prompt)
+  const answer = average((tokens) => tokens.answer)
+  return { prompt, answer, total: prompt + answer }
 }
 
 export const MEASURES: { key: keyof Scores; name: string; meaning: string }[] = [

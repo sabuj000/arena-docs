@@ -9,6 +9,14 @@ export const LIMITS = {
   body: 20_000,
 } as const
 
+// Questions the panel offers as buttons. The server caches answers to the page and section ones,
+// because every reader who presses them on the same page gets the same answer.
+export const STARTERS = {
+  selection: ['Explain this in simple terms', 'When would I use this?'],
+  section: ['Summarize this section', 'What can go wrong here?'],
+  page: ['Summarize this page', 'What should I read next?'],
+} as const
+
 export type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 export type AskRequest = {

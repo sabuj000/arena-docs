@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { onOpenAsk, pageTitle, type AskContext } from '../lib/assistant/context'
-import { LIMITS, type AskError, type AskReply, type ChatMessage, type Source } from '../lib/assistant/types'
+import { LIMITS, STARTERS, type AskError, type AskReply, type ChatMessage, type Source } from '../lib/assistant/types'
 import { OPEN_EVENT } from '../lib/search'
 import { AskAnswer, sourceName } from './AskAnswer'
 
@@ -226,11 +226,7 @@ export function AskPanel() {
     }
   }
 
-  const starters = context?.selection
-    ? ['Explain this in simple terms', 'When would I use this?']
-    : context?.section
-      ? ['Summarize this section', 'What can go wrong here?']
-      : ['Summarize this page', 'What should I read next?']
+  const starters = context?.selection ? STARTERS.selection : context?.section ? STARTERS.section : STARTERS.page
 
   return (
     <dialog

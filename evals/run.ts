@@ -42,7 +42,7 @@ while (run.results.length < questions.length) {
   const number = run.results.length + 1
   const question = questions[number - 1]
   const request = JSON.stringify({ question: question.question, path: question.page, history: [] })
-  const { body } = await ask(request, `eval-${number}-${Date.now()}`)
+  const { body, usage } = await ask(request, `eval-${number}-${Date.now()}`)
 
   if ('error' in body) {
     const wait = body.error.retryAfter ?? 60
@@ -60,6 +60,7 @@ while (run.results.length < questions.length) {
     status: body.status,
     answer: body.status === 'answered' ? body.answer : '',
     sources: body.status === 'answered' ? body.sources.map((source) => source.url) : [],
+    ...(usage ? { tokens: usage } : {}),
   })
   saveRun(file, run)
   console.log(`${number}/${questions.length} ${body.status === 'answered' ? 'answered ' : 'not found'}  ${question.question}`)
