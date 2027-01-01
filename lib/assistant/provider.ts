@@ -1,6 +1,10 @@
 import type { Draft } from './answer'
 import type { ChatMessage } from './types'
 
+// Tokens one answer used, as the provider counted them. The free plan limits tokens, not money.
+export type Usage = { prompt: number; answer: number }
+export type Drafted = { draft: Draft; usage?: Usage; model: string }
+
 // The only file that knows about the model provider. To change provider, replace askModel and isConfigured.
 // Groq hosts open models on a free plan: https://console.groq.com/docs/rate-limits
 
@@ -47,7 +51,12 @@ function parseDraft(content: unknown): Draft {
   throw new ProviderError('unavailable', 'The model reply was not in the expected format')
 }
 
-async function callModel(model: string, system: string, messages: ChatMessage[]): Promise<Draft> {
+function readUsage(usage: unknown): Usage | undefined {
+  const { prompt_tokens: prompt, completion_tokens: answer } = (usage ?? {}) as Record<string, unknown>
+  return typeof prompt === 'number' && typeof answer === 'number' ? { prompt, answer } : undefined
+}
+
+async function callModel(model: string, system: string, messages: ChatMessage[]): Promise<Drafted> {
   const { key, url } = settings()
   let response: Response
   try {
@@ -73,11 +82,11 @@ async function callModel(model: string, system: string, messages: ChatMessage[])
     throw new ProviderError('busy', 'The provider limit is used up', wait > 0 ? wait : undefined)
   }
   if (!response.ok) throw new ProviderError('unavailable', `The provider returned ${response.status}`)
-  const data = (await response.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null
-  return parseDraft(data?.choices?.[0]?.message?.content)
+  const data = (await response.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[]; usage?: unknown } | null
+  return { draft: parseDraft(data?.choices?.[0]?.message?.content), usage: readUsage(data?.usage), model }
 }
 
-export async function askModel(system: string, messages: ChatMessage[]): Promise<Draft> {
+export async function askModel(system: string, messages: ChatMessage[]): Promise<Drafted> {
   const [first, second] = settings().models
   try {
     return await callModel(first, system, messages)

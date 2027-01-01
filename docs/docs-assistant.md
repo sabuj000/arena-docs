@@ -309,6 +309,7 @@ This pattern is called retrieval-augmented generation (RAG).
 | `lib/assistant/ask.ts` | Runs one question from start to finish |
 | `lib/assistant/validate.ts` | Checks the request |
 | `lib/assistant/visitor-limit.ts` | Limits questions per visitor |
+| `lib/assistant/starter-cache.ts` | Serves repeat presses of the page and section starter buttons from memory |
 | `lib/assistant/passages.ts` | Splits the pages into sections |
 | `lib/assistant/spec.ts` | Adds facts from the OpenAPI spec |
 | `lib/assistant/retrieve.ts` | Ranks the sections. Holds the synonym list |
@@ -335,7 +336,7 @@ This pattern is called retrieval-augmented generation (RAG).
 |---|---|
 | `tests/questions.ts` | 41 sample questions and the section that answers each one |
 | `tests/retrieval.test.ts` | Tests the search |
-| `tests/assistant.test.ts` | Tests requests, citations, errors and limits |
+| `tests/assistant.test.ts` | Tests requests, citations, errors, limits, token counts and the starter cache |
 | `tests/evals.test.ts` | Tests the evaluation questions, the scores and the dashboard |
 | `evals/questions.json` | The questions used to measure accuracy |
 | `evals/run.ts` | Asks the questions and saves the replies |
@@ -418,6 +419,24 @@ Limits shown in the Groq account on 15 December 2026, for each model:
 | Tokens per day | 200,000 |
 
 All visitors share these limits. The token limit usually applies first, at about three questions a minute. Groq can change its limits. The current values are in the Groq console under **Settings > Limits**.
+
+### Tokens per question
+
+Every answer logs how many tokens it used, for example `Assistant: answered with openai/gpt-oss-120b, 2100 prompt + 340 answer tokens`. The log line has counts only, never the question or the answer. Find it in the Vercel project under **Logs**.
+
+`npm run eval` saves the same counts for each test question. The [accuracy dashboard](https://arena-docs.vercel.app/accuracy) shows the average, and how many questions a day the token limit allows at that rate. Runs saved before this was added show **Not recorded**. If Groq changes the daily token limit, update `DAILY_TOKENS` in `evals/report.ts`.
+
+### Cached starter answers
+
+The panel's starter buttons for a page or section (**Summarize this page**, **What should I read next?**, **Summarize this section** and **What can go wrong here?**) give every reader the same answer on the same page. The server asks the model once and then serves that answer from memory, so repeat presses use no quota and do not count towards the visitor limit.
+
+- Only a starter pressed with no earlier messages and no highlighted text is cached. Typed questions and follow-ups always go to the model.
+- Only answers are cached. A "not found" is asked again next time.
+- The cache is in memory. Each server instance keeps its own, up to 500 answers, and a new deployment starts empty, so a cached answer never outlives the docs it came from.
+
+The starter wording lives in `STARTERS` in `lib/assistant/types.ts`, shared by the panel and the cache. The cache is in `lib/assistant/starter-cache.ts`.
+
+### Visitor limit
 
 The site adds its own limit of 4 questions a minute and 20 an hour for each visitor. To change it, edit `WINDOWS` in `lib/assistant/visitor-limit.ts` and update its test.
 
